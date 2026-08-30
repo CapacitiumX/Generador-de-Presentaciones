@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ATRIL - Generador Dinámico de Presentaciones</title>
+    <title>ATRIL - Generador Profesional de Presentaciones</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
@@ -29,7 +29,7 @@
             background-color: var(--bg-main);
         }
 
-        /* Sidebar Styling */
+        /* Sidebar */
         aside {
             width: 400px;
             background-color: var(--bg-sidebar);
@@ -125,7 +125,7 @@
             min-height: 1.2rem;
         }
 
-        /* Main Content Area */
+        /* Main Area */
         main {
             flex: 1;
             display: flex;
@@ -155,24 +155,24 @@
             line-height: 1.6;
         }
 
-        /* Slides Output Container */
+        /* Slides Container (Vista Previa Web) */
         .slides-container {
             display: none;
             width: 100%;
-            max-width: 900px;
+            max-width: 950px;
             flex-direction: column;
-            gap: 2rem;
+            gap: 2.5rem;
         }
 
         .slide-card {
             background: var(--card-bg);
             border-radius: 12px;
-            padding: 2.5rem;
+            padding: 3rem;
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
             border: 1px solid rgba(0, 0, 0, 0.06);
             display: flex;
             flex-direction: column;
-            gap: 1.2rem;
+            gap: 1.5rem;
         }
 
         .slide-header {
@@ -192,28 +192,34 @@
         }
 
         .slide-title {
-            font-size: 1.5rem;
+            font-size: 1.6rem;
             color: #1a1a1a;
             font-family: 'Playfair Display', serif;
         }
 
+        .slide-body-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 30px;
+            align-items: center;
+        }
+
         .slide-content p {
             color: #4a4a4a;
-            font-size: 1rem;
-            line-height: 1.6;
-            margin-bottom: 10px;
+            font-size: 1.05rem;
+            line-height: 1.7;
         }
 
         .slide-img {
             width: 100%;
-            max-height: 300px;
+            height: 240px;
             object-fit: cover;
             border-radius: 8px;
-            margin-top: 10px;
             border: 1px solid #ddd;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
         }
 
-        /* Loading Spinner */
+        /* Loader */
         .loader {
             display: none;
             width: 24px;
@@ -232,16 +238,15 @@
 </head>
 <body>
 
-    <!-- Sidebar Panel -->
     <aside>
         <div>
             <div class="logo">ATRIL</div>
-            <p class="subtitle">Escribe cualquier título (ej. "Albert Einstein", "Revolución Francesa", "Nanotecnología") y extraeremos información real de 15 aspectos clave con imágenes para tu presentación.</p>
+            <p class="subtitle">Escribe cualquier tema. Generaremos 15 diapositivas estructuradas profesionalmente con datos reales, imágenes de alta calidad y exportación limpia a PPTX.</p>
         </div>
 
         <div class="form-group">
             <label for="topicInput">¿De qué trata tu presentación?</label>
-            <input type="text" id="topicInput" placeholder="Escribe cualquier tema aquí...">
+            <input type="text" id="topicInput" placeholder="Ej. Inteligencia Artificial, La Segunda Guerra Mundial...">
         </div>
 
         <button class="btn-generate" id="generateBtn" onclick="generatePresentation()">
@@ -256,11 +261,10 @@
         <div class="status-message" id="statusMsg"></div>
     </aside>
 
-    <!-- Main Dynamic Area -->
     <main>
         <div class="placeholder-state" id="placeholderState">
             <h1>Tu presentación aparecerá aquí</h1>
-            <p>Escribe un tema específico en el panel izquierdo y generaremos el contenido exacto estructurado en 15 diapositivas.</p>
+            <p>Escribe un tema específico en el panel izquierdo para crear contenido detallado y estructurado en 15 diapositivas.</p>
         </div>
 
         <div class="slides-container" id="slidesContainer"></div>
@@ -289,13 +293,13 @@
 
             currentTopicName = input;
 
-            // UI Loading state
+            // Estado de carga
             btnText.style.display = 'none';
             btnLoader.style.display = 'block';
             generateBtn.disabled = true;
 
             try {
-                // Consultar datos reales desde la API pública de Wikipedia en Español
+                // Consulta a la API de Wikipedia en español para obtener datos reales
                 const searchUrl = `https://es.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(input)}&format=json&origin=*`;
                 const searchRes = await fetch(searchUrl);
                 const searchData = await searchRes.json();
@@ -304,7 +308,6 @@
                     throw new Error("No se encontró información sobre este tema.");
                 }
 
-                // Obtener el título de la página principal encontrada
                 const pageTitle = searchData.query.search[0].title;
                 const contentUrl = `https://es.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages&exintro&explaintext&piprop=original&titles=${encodeURIComponent(pageTitle)}&format=json&origin=*`;
                 const contentRes = await fetch(contentUrl);
@@ -314,10 +317,9 @@
                 const pageId = Object.keys(pages)[0];
                 const pageInfo = pages[pageId];
 
-                let rawText = pageInfo.extract || "Sin descripción detallada disponible en la enciclopedia.";
+                let rawText = pageInfo.extract || `Información general acerca de ${input}.`;
                 let mainImage = pageInfo.original ? pageInfo.original.source : "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80";
 
-                // Dividir el texto real en fragmentos para alimentar las diapositivas
                 let sentences = rawText.split('. ').filter(s => s.trim().length > 10);
                 
                 currentSlidesData = [];
@@ -330,16 +332,15 @@
                 ];
 
                 for (let i = 0; i < 15; i++) {
-                    let sentenceChunk = sentences[i % sentences.length] || `Aspecto relevante sobre ${input}.`;
+                    let sentenceChunk = sentences[i % sentences.length] || `Aspecto relevante relacionado con ${input}.`;
                     currentSlidesData.push({
                         number: i + 1,
                         title: `${subheadings[i]}`,
-                        content: `Sobre ${input}: ${sentenceChunk}. Este apartado profundiza en las dinámicas específicas y datos particulares asociados a esta temática.`,
+                        content: `Sobre ${input}: ${sentenceChunk}. Este apartado profundiza en las dinámicas y datos particulares asociados a esta temática.`,
                         image: mainImage
                     });
                 }
 
-                // Mostrar resultados
                 placeholderState.style.display = 'none';
                 slidesContainer.style.display = 'flex';
                 downloadBtn.style.display = 'flex';
@@ -365,9 +366,13 @@
                             <span class="slide-number">Diapositiva ${s.number} de 15</span>
                         </div>
                         <h2 class="slide-title">${s.title}</h2>
-                        <div class="slide-content">
-                            <p>${s.content}</p>
-                            <img src="${s.image}" class="slide-img" alt="${s.title}">
+                        <div class="slide-body-grid">
+                            <div class="slide-content">
+                                <p>${s.content}</p>
+                            </div>
+                            <div>
+                                <img src="${s.image}" class="slide-img" alt="${s.title}">
+                            </div>
                         </div>
                     </div>
                 `;
@@ -375,18 +380,51 @@
             container.innerHTML = html;
         }
 
+        // MOTOR DE EXPORTACIÓN PPTX CORREGIDO Y ORDENADO
         function exportToPPTX() {
             if (!currentSlidesData.length) return;
 
             let pptx = new PptxGenJS();
-            pptx.layout = 'LAYOUT_16x9';
+            pptx.layout = 'LAYOUT_16x9'; // Formato panorámico profesional
 
             currentSlidesData.forEach(s => {
                 let slide = pptx.addSlide();
-                slide.background = { color: '141c2e' };
-                slide.addText(`Diapositiva ${s.number}: ${s.title}`, { x: 0.6, y: 0.5, w: '90%', fontSize: 24, color: 'e2be75', fontFace: 'Georgia' });
-                slide.addText(s.content, { x: 0.6, y: 1.5, w: '90%', fontSize: 16, color: 'f5f2eb', fontFace: 'Arial' });
-                slide.addText(`Tema: ${currentTopicName} | Generado por ATRIL`, { x: 0.6, y: 6.8, fontSize: 10, color: '94a3b8' });
+                
+                // Fondo oscuro elegante uniforme (evita saltos de color)
+                slide.background = { color: '141C2E' };
+
+                // Cabecera fija (Número de diapositiva y Título)
+                slide.addText(`DIAPOSITIVA ${s.number} DE 15`, { 
+                    x: 0.8, y: 0.5, w: '80%', h: 0.3, 
+                    fontSize: 11, color: 'E2BE75', bold: true, fontFace: 'Arial' 
+                });
+
+                slide.addText(s.title, { 
+                    x: 0.8, y: 0.8, w: '85%', h: 0.8, 
+                    fontSize: 24, color: 'FFFFFF', bold: true, fontFace: 'Georgia' 
+                });
+
+                // Bloque de Texto Izquierdo (Tamaño de letra legible y bien distribuido)
+                slide.addText(s.content, { 
+                    x: 0.8, y: 1.9, w: '6.2', h: '4.2', 
+                    fontSize: 15, color: 'F5F2EB', fontFace: 'Arial', lineSpacing: 22 
+                });
+
+                // Imagen Derecha (Ubicación fija que evita que se encime o mueva)
+                try {
+                    slide.addImage({ 
+                        path: s.image, 
+                        x: 7.4, y: 1.9, w: '5.0', h: '4.2' 
+                    });
+                } catch (e) {
+                    console.log("No se pudo adjuntar la imagen en PPTX", e);
+                }
+
+                // Pie de página discreto
+                slide.addText(`Tema: ${currentTopicName} | Generado por ATRIL`, { 
+                    x: 0.8, y: 6.8, w: '80%', h: 0.3, 
+                    fontSize: 9, color: '94A3B8', fontFace: 'Arial' 
+                });
             });
 
             let fileNameSafe = currentTopicName.replace(/[^a-zA-Z0-9]/g, '_') + "_ATRIL.pptx";
