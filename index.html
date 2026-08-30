@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATRIL - Generador de Presentaciones</title>
+    <style>
+        :root {
+            --bg-sidebar: #141c2e;
+            --bg-main: #f5f2eb;
+            --accent-gold: #e2be75;
+            --accent-gold-hover: #d1ad64;
+            --text-light: #f5f2eb;
+            --text-muted: #94a3b8;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background-color: var(--bg-main);
+        }
+
+        /* Sidebar Styling */
+        aside {
+            width: 380px;
+            background-color: var(--bg-sidebar);
+            color: var(--text-light);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            overflow-y: auto;
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--text-light);
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+
+        input[type="text"] {
+            background-color: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            color: var(--text-light);
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent-gold);
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        button.btn-generate {
+            background-color: var(--accent-gold);
+            color: #111;
+            border: none;
+            border-radius: 8px;
+            padding: 0.9rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        button.btn-generate:hover {
+            background-color: var(--accent-gold-hover);
+        }
+
+        button.btn-generate:active {
+            transform: scale(0.98);
+        }
+
+        .status-message {
+            font-size: 0.85rem;
+            color: #f87171;
+            min-height: 1.2rem;
+        }
+
+        /* Main Content Area */
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .placeholder-state {
+            text-align: center;
+            max-width: 450px;
+        }
+
+        .placeholder-state h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #2c2518;
+            margin-bottom: 1rem;
+            font-family: Georgia, serif;
+        }
+
+        .placeholder-state p {
+            font-size: 0.95rem;
+            color: #6c6352;
+            line-height: 1.6;
+        }
+
+        /* Slides Output Container */
+        .slides-container {
+            display: none;
+            width: 100%;
+            max-width: 800px;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .slide-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.8rem;
+        }
+
+        .slide-number {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #a18a56;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .slide-title {
+            font-size: 1.5rem;
+            color: #1a1a1a;
+            font-family: Georgia, serif;
+        }
+
+        .slide-content p {
+            color: #4a4a4a;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        /* Loading Spinner */
+        .loader {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(0,0,0,0.1);
+            border-radius: 50%;
+            border-top-color: #111;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div>
+            <div class="logo">ATRIL</div>
+            <p class="subtitle">Escribe un tema, elige las diapositivas que quieres y genera una presentación completa con contenido e imágenes.</p>
+        </div>
+
+        <div class="form-group">
+            <label for="topicInput">¿De qué trata tu presentación?</label>
+            <input type="text" id="topicInput" placeholder="Ej. Inteligencia Artificial, Michael Jackson...">
+        </div>
+
+        <button class="btn-generate" id="generateBtn" onclick="generatePresentation()">
+            <span id="btnText">Generar 5 temas de diapositivas</span>
+            <div class="loader" id="btnLoader"></div>
+        </button>
+
+        <div class="status-message" id="statusMsg"></div>
+    </aside>
+
+    <main>
+        <div class="placeholder-state" id="placeholderState">
+            <h1>Tu presentación aparecerá aquí</h1>
+            <p>Escribe un tema en el panel izquierdo, elige qué diapositivas quieres incluir y genera el contenido con imágenes automáticamente.</p>
+        </div>
+
+        <div class="slides-container" id="slidesContainer"></div>
+    </main>
+
+    <script>
+        function generatePresentation() {
+            const input = document.getElementById('topicInput').value.trim();
+            const generateBtn = document.getElementById('generateBtn');
+            const btnText = document.getElementById('btnText');
+            const btnLoader = document.getElementById('btnLoader');
+            const statusMsg = document.getElementById('statusMsg');
+            const placeholderState = document.getElementById('placeholderState');
+            const slidesContainer = document.getElementById('slidesContainer');
+
+            // Reset status
+            statusMsg.textContent = "";
+
+            if (!input) {
+                statusMsg.textContent = "Por favor, escribe un tema para continuar.";
+                return;
+            }
+
+            // UI Loading State
+            btnText.style.display = 'none';
+            btnLoader.style.display = 'block';
+            generateBtn.disabled = true;
+
+            // Simulating API generation delay
+            setTimeout(() => {
+                // Hide loader, reset button
+                btnText.style.display = 'inline';
+                btnLoader.style.display = 'none';
+                generateBtn.disabled = false;
+
+                // Hide placeholder and show content container
+                placeholderState.style.display = 'none';
+                slidesContainer.style.display = 'flex';
+
+                // Generate dynamic content based on input
+                slidesContainer.innerHTML = buildMockSlides(input);
+
+            }, 1200);
+        }
+
+        function buildMockSlides(topic) {
+            const capitalizedTopic = topic.charAt(0).toUpperCase() + topic.slice(1);
+            
+            const slidesData = [
+                {
+                    title: `Introducción a ${capitalizedTopic}`,
+                    content: `Una visión general de los aspectos más importantes, historia y el impacto global generado por ${capitalizedTopic} a lo largo del tiempo.`
+                },
+                {
+                    title: "Orígenes y Antecedentes",
+                    content: `Exploración de las raíces fundamentales, primeros pasos y los factores clave que propiciaron el surgimiento de ${capitalizedTopic}.`
+                },
+                {
+                    title: "Evolución y Momentos Clave",
+                    content: `Un recorrido cronológico por las etapas de mayor transformación, hitos memorables y su adaptación ante los cambios culturales y sociales.`
+                },
+                {
+                    title: "Legado e Impacto Actual",
+                    content: `Análisis profundo de la relevancia contemporánea de ${capitalizedTopic} y cómo continúa influyendo en las nuevas generaciones.`
+                },
+                {
+                    title: "Conclusiones y Futuro",
+                    content: `Reflexión final sobre las perspectivas futuras, retos pendientes y la huella imborrable que deja ${capitalizedTopic} en la historia.`
+                }
+            ];
+
+            let htmlOutput = "";
+            slidesData.forEach((slide, index) => {
+                htmlOutput += `
+                    <div class="slide-card">
+                        <div class="slide-header">
+                            <span class="slide-number">Diapositiva ${index + 1} de 5</span>
+                        </div>
+                        <h2 class="slide-title">${slide.title}</h2>
+                        <div class="slide-content">
+                            <p>${slide.content}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            return htmlOutput;
+        }
+    </script>
+</body>
+</html>
